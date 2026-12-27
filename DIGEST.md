@@ -164,7 +164,12 @@ Delete the folder `C:\Users\GS_Bachelor_18\.dotnet`.
   completes. Re-importing updates the images instead of duplicating them.
 - **View details:** clicking it far down the list scrolls back up to the details panel.
 - Verified: build OK, 115/115 tests pass (7 new). Package version 0.7.0.
-- Not verified yet: images and scrolling in a running LANCommander server.
+- Checked in a real LANCommander Server 2.2.1 (local, on port 1337), with plugin 0.7.0 installed:
+  - the plugin loads and its page shows the facet filters with counts;
+  - **View details** clicked deep in the list scrolls back to the details panel;
+  - importing Banjo-Tooie: Recompiled gave the game a Cover, Background, Logo and Grid from Quiver.
+    Icon stayed empty, as expected: that app's artwork is not an `.ico` file.
+- Screenshots are in `Server.RecompCatalog2/docs/screenshots/` and in the README.
 
 ## 7. Known limits
 - Only GitHub releases and Windows `.zip`/`.exe` assets can be imported. GitLab and Gitea apps are

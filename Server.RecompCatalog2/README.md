@@ -26,6 +26,19 @@ uses, treats every answer as untrusted remote data, and does not bundle or mirro
 
 The two plugins have different IDs and routes, so they can be installed side by side.
 
+## Screenshots
+
+Taken on a local LANCommander Server 2.2.1 with plugin 0.7.0 installed.
+
+| | |
+|---|---|
+| ![Catalog with Quiver's filters](docs/screenshots/01-catalog-filters.jpg) | ![Console filter: an "All <brand>" option, then each console, with counts](docs/screenshots/02-console-filter.jpg) |
+| The catalog with Quiver's filters, starting on the Port project type | The Console filter: "All Nintendo", then each console, with entry counts |
+| ![Nintendo 64 ports](docs/screenshots/03-nintendo-64.jpg) | ![Details panel after View details](docs/screenshots/04-view-details.jpg) |
+| Filtered to Nintendo 64: 228 entries | **View details** clicked deep in the list: the page scrolls back to the details panel |
+| ![Imported game with its cover](docs/screenshots/05-imported-cover.jpg) | ![Imported game's media](docs/screenshots/06-imported-media.jpg) |
+| The imported game shows Quiver's capsule as its cover | Its media: Logo, Background, Grid and Cover, all from Quiver |
+
 ## Workflow
 
 1. Load Quiver Launcher's catalog (CDN snapshot, API as fallback) and join each app with its
@@ -99,6 +112,8 @@ Images are fetched over HTTPS from Quiver's CDN during the import, up to 20 MB e
 30-second timeout per image. An image that cannot be fetched or is not an image is skipped and noted
 in the import progress; it never blocks the import. Re-importing the same game updates its media
 rather than adding copies, since each media id is derived from the repository, game name and type.
+
+![The imported game's media in LANCommander](docs/screenshots/06-imported-media.jpg)
 
 ## Filters
 
