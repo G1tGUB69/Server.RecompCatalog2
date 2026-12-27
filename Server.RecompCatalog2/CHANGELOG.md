@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- Credits reworded as thanks to Aaron Powell, author of Recomp Catalog (plugin author line, package metadata, README). The MIT copyright notice is unchanged.
+
 ## 0.7.0
 
 - Imported games get Quiver's library art as LANCommander media: capsule as Cover, hero as

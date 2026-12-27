@@ -145,7 +145,7 @@ later (see [Host load-context prerequisite](#host-load-context-prerequisite)).
    built it, with its `.sha256` file, and verify the hash:
 
    ```powershell
-   $package = 'LANCommander.Community.Server.RecompCatalog2.0.7.0.nupkg'
+   $package = 'LANCommander.Community.Server.RecompCatalog2.0.7.1.nupkg'
    $expected = (Get-Content "$package.sha256").Split(' ')[0]
    (Get-FileHash $package -Algorithm SHA256).Hash.ToLowerInvariant() -eq $expected
    ```
@@ -418,4 +418,6 @@ already-loaded copies instead of loading second ones. The server must be LANComm
 
 ## License
 
-[MIT](LICENSE). Based on Recomp Catalog, © 2026 Aaron Powell.
+[MIT](LICENSE).
+
+Thanks to Aaron Powell, who wrote Recomp Catalog, the plugin this one builds on. The original copyright notice is kept in the license, as MIT requires.

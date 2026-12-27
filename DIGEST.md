@@ -87,8 +87,8 @@ Because the IDs and routes differ, both plugins can be installed side by side.
 
 ## 3. Deliverable
 
-`Server.RecompCatalog2\artifacts\LANCommander.Community.Server.RecompCatalog2.0.7.0.nupkg` (earlier versions are superseded)
-(plus its `.sha256` file, SHA-256 `8487a4819e9b765d203881528cf746b124ccbe36457518fbe9eb390773941386`).
+`Server.RecompCatalog2\artifacts\LANCommander.Community.Server.RecompCatalog2.0.7.1.nupkg` (earlier versions are superseded)
+(plus its `.sha256` file, SHA-256 `ce9eb7f02f5270171f5cb1180a76607ba846acf623144c435b7c0b781349cbbd`).
 It contains the 4 plugin DLLs, the README and the LICENSE, and no host assembly.
 
 ## 4. How to

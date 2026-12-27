@@ -35,7 +35,7 @@ public sealed class RecompCatalog2Plugin : IPlugin
     public string Id => PluginId;
     public string Name => "Recomp Catalog 2";
     public string Version => AssemblyVersion;
-    public string Author => "LANCommander Community contributors (based on Recomp Catalog by Aaron Powell)";
+    public string Author => "LANCommander Community contributors, with thanks to Aaron Powell";
 
     public void ConfigureServices(IServiceCollection services)
     {

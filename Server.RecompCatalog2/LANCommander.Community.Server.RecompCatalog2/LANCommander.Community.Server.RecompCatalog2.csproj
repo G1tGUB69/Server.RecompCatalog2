@@ -2,9 +2,9 @@
 
   <PropertyGroup>
     <IsPackable>true</IsPackable>
-    <Authors>LANCommander Community contributors; Aaron Powell (Recomp Catalog)</Authors>
+    <Authors>LANCommander Community contributors</Authors>
     <Title>Recomp Catalog 2</Title>
-    <Description>Recompilation catalog browser and game importer for LANCommander Server, reading Quiver Launcher's public catalog API. Successor of Recomp Catalog, whose community feed is no longer updated.</Description>
+    <Description>Recompilation catalog browser and game importer for LANCommander Server, reading Quiver Launcher's public catalog API. Successor of Recomp Catalog, whose community feed is no longer updated. Thanks to Aaron Powell, author of Recomp Catalog.</Description>
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>LANCommander;plugin;server;recomp;catalog;quiver</PackageTags>
