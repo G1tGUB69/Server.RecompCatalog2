@@ -1,7 +1,5 @@
 # Recomp Catalog 2: digest and how-to
 
-Date: 2026-12-27. Location: `E:\#CLAUDE#\#lan\#LanCommander2\Server.RecompCatalog2`
-
 ## 1. Why
 
 The LANCommander server plugin **Recomp Catalog** (`Server.RecompCatalog` 0.4.6, from
@@ -87,8 +85,8 @@ Because the IDs and routes differ, both plugins can be installed side by side.
 
 ## 3. Deliverable
 
-`Server.RecompCatalog2\artifacts\LANCommander.Community.Server.RecompCatalog2.0.7.1.nupkg` (earlier versions are superseded)
-(plus its `.sha256` file, SHA-256 `ce9eb7f02f5270171f5cb1180a76607ba846acf623144c435b7c0b781349cbbd`).
+`Server.RecompCatalog2\artifacts\LANCommander.Community.Server.RecompCatalog2.0.7.2.nupkg` (earlier versions are superseded)
+(plus its `.sha256` file, SHA-256 `05eeb361558c7da8fb76cf7e222a6c038464f3abefbefbbb481d4f03b65753fb`).
 It contains the 4 plugin DLLs, the README and the LICENSE, and no host assembly.
 
 ## 4. How to

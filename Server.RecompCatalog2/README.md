@@ -145,7 +145,7 @@ later (see [Host load-context prerequisite](#host-load-context-prerequisite)).
    built it, with its `.sha256` file, and verify the hash:
 
    ```powershell
-   $package = 'LANCommander.Community.Server.RecompCatalog2.0.7.1.nupkg'
+   $package = 'LANCommander.Community.Server.RecompCatalog2.0.7.2.nupkg'
    $expected = (Get-Content "$package.sha256").Split(' ')[0]
    (Get-FileHash $package -Algorithm SHA256).Hash.ToLowerInvariant() -eq $expected
    ```

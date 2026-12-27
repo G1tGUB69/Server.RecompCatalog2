@@ -374,8 +374,15 @@ public sealed class LcxPackageBuilder(HttpClient? artworkClient = null) : IPacka
             """;
     }
 
-    private static string EscapePowerShellLiteral(string value) =>
-        value.Replace("'", "''", StringComparison.Ordinal);
+    /// <summary>
+    /// Escapes a value for a single-quoted PowerShell string. PowerShell also ends such a string on the
+    /// typographic quotes U+2018 to U+201B, so each of them is doubled like the ASCII apostrophe.
+    /// </summary>
+    internal static string EscapePowerShellLiteral(string value) =>
+        string.Concat(value.Select(character =>
+            character is '\'' or (>= '\u2018' and <= '\u201B')
+                ? new string(character, 2)
+                : character.ToString()));
 
     private static ICollection<Company> MapCompanies(IReadOnlyList<string>? values) =>
         values?

@@ -18,6 +18,57 @@ public class LcxPackageBuilderTests
         Assert.Equal(expected, LcxPackageBuilder.SanitizeDirectoryName(value));
     }
 
+    [Theory]
+    [InlineData("bin/game.exe", "bin/game.exe")]
+    [InlineData("a'b", "a''b")]
+    [InlineData("a\u2018b", "a\u2018\u2018b")]
+    [InlineData("a\u2019b", "a\u2019\u2019b")]
+    [InlineData("a\u201Ab", "a\u201A\u201Ab")]
+    [InlineData("a\u201Bb", "a\u201B\u201Bb")]
+    [InlineData("a'\u2019b", "a''\u2019\u2019b")]
+    public void EscapesEveryPowerShellSingleQuote(string value, string expected) =>
+        Assert.Equal(expected, LcxPackageBuilder.EscapePowerShellLiteral(value));
+
+    [Fact]
+    public async Task KeepsExecutableNameInsideItsScriptLiteral()
+    {
+        const string executable = "a\u2019;calc;#.exe";
+        var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var normalizedPath = Path.Combine(directory, "normalized.zip");
+        var outputPath = Path.Combine(directory, "game.lcx");
+
+        try
+        {
+            using (var normalized = ZipFile.Open(normalizedPath, ZipArchiveMode.Create))
+            {
+                await using var content = normalized.CreateEntry(executable).Open();
+                await content.WriteAsync(new byte[] { 1 });
+            }
+
+            await new LcxPackageBuilder().BuildAsync(new PackageRequest(
+                new CatalogEntry { Name = "Quote Game", Repository = "owner/quote" },
+                new ReleaseInfo("v1", "Release", DateTimeOffset.UtcNow, []),
+                new ReleaseAsset("game.zip", new Uri("https://example.test/game.zip"), 1, "application/zip"),
+                new NormalizedArtifact(normalizedPath, "ab", new FileInfo(normalizedPath).Length, 1, [executable]),
+                executable,
+                outputPath));
+
+            using var package = ZipFile.OpenRead(outputPath);
+            var scriptEntry = Assert.Single(
+                package.Entries,
+                zipEntry => zipEntry.FullName.StartsWith("Scripts/", StringComparison.Ordinal));
+            using var reader = new StreamReader(scriptEntry.Open());
+            var script = await reader.ReadToEndAsync();
+
+            Assert.Contains("$executablePath = 'a\u2019\u2019;calc;#.exe'", script, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     [Fact]
     public async Task BuildsImportableLcxWithStableIdsAndProvenance()
     {

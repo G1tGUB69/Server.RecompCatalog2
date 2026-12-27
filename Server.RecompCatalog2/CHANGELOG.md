@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.2
+
+- **Security:** fixed a PowerShell injection in the generated "Check upstream release" script. An
+  executable name containing a typographic quote (U+2018 to U+201B) could end its string and run
+  commands on the server. Every quote PowerShell recognises is now escaped.
+- Games imported with an earlier version keep their old script, and the plugin does not re-import
+  existing games. In LANCommander, check their "Check upstream release" script for typographic
+  quotes, and delete the script if a value contains one.
+
 ## 0.7.1
 
 - Credits reworded as thanks to Aaron Powell, author of Recomp Catalog (plugin author line, package metadata, README). The MIT copyright notice is unchanged.
