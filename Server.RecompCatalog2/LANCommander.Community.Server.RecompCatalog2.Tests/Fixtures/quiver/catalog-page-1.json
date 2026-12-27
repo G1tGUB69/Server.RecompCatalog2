@@ -1,0 +1,76 @@
+{
+  "items": [
+    {
+      "id": "k1zelda",
+      "catalogId": "qcat_zelda",
+      "changedAt": 1798000000000,
+      "slug": "zelda-64-recompiled",
+      "name": "The Legend of Zelda: Majora's Mask",
+      "description": "A native PC port of Majora's Mask.",
+      "projectName": "Zelda 64: Recompiled",
+      "projectType": "port",
+      "artwork": "https://cdn.quiverlauncher.com/art/v1/zelda.webp",
+      "tags": [
+        "recomp",
+        "n64",
+        "recompilation"
+      ],
+      "consoles": [
+        "n64"
+      ],
+      "makers": [
+        "Nintendo",
+        "OtherPlatforms"
+      ],
+      "supportedOS": [
+        "windows",
+        "linux"
+      ],
+      "launcher": {
+        "folderName": "Zelda64Recomp",
+        "filesToAdd": [
+          "portable.txt"
+        ],
+        "releaseAssetFilter": "Windows"
+      },
+      "lastReleaseVersion": "v1.2.0",
+      "firstSeenAt": 1798332157163.3083,
+      "verified": {
+        "version": "v1.2.0",
+        "releasedAt": 1798000000000,
+        "prerelease": false,
+        "pinned": true
+      },
+      "genres": [
+        "action",
+        "rpg"
+      ]
+    },
+    {
+      "id": "k1emu",
+      "catalogId": "qcat_emu",
+      "slug": "pc6001vx",
+      "name": "PC6001VX",
+      "projectName": "PC6001VX",
+      "projectType": "emulator",
+      "tags": [
+        "emulator"
+      ],
+      "consoles": [
+        "pc"
+      ],
+      "makers": [
+        "OtherPlatforms"
+      ],
+      "supportedOS": [
+        "windows"
+      ],
+      "launcher": {
+        "folderName": "PC6001VX",
+        "filesToAdd": []
+      }
+    }
+  ],
+  "nextCursor": "cdn-my5ucwbt-2",
+  "isDone": false
+}

@@ -1,0 +1,26 @@
+<Project>
+  <!--
+    Standalone build defaults for Recomp Catalog 2. They reproduce the shared defaults the original
+    plugin inherited from the LANCommander.Community monorepo (repository and plugins/ props), so the
+    plugin builds and packs from this folder alone.
+  -->
+  <PropertyGroup>
+    <PluginDirectory>$(MSBuildThisFileDirectory)</PluginDirectory>
+    <PluginVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)version.txt').Trim())</PluginVersion>
+    <Version>$(PluginVersion)</Version>
+    <PackageVersion>$(PluginVersion)</PackageVersion>
+
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net10.0</TargetFramework>
+    <ImplicitUsings Condition="'$(ImplicitUsings)' == ''">enable</ImplicitUsings>
+    <Nullable Condition="'$(Nullable)' == ''">enable</Nullable>
+    <TreatWarningsAsErrors Condition="'$(TreatWarningsAsErrors)' == ''">true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Authors Condition="'$(Authors)' == ''">LANCommander Community contributors</Authors>
+    <IsPackable Condition="'$(IsPackable)' == ''">false</IsPackable>
+
+    <!-- Host compile-time dependencies are excluded from the plugin payload; retain their audit findings as warnings. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+  </PropertyGroup>
+</Project>

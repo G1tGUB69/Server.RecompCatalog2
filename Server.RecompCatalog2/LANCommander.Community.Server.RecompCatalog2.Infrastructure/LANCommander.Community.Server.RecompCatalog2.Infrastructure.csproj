@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\LANCommander.Community.Server.RecompCatalog2.Core\LANCommander.Community.Server.RecompCatalog2.Core.csproj" />
+    <ProjectReference Include="..\LANCommander.Community.Server.RecompCatalog2.Providers\LANCommander.Community.Server.RecompCatalog2.Providers.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LANCommander.SDK" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LANCommander.Community.Server.RecompCatalog2.Tests" />
+  </ItemGroup>
+
+</Project>

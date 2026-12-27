@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "id": "k1zelda",
+      "catalogId": "qcat_zelda",
+      "slug": "zelda-64-recompiled",
+      "name": "The Legend of Zelda: Majora's Mask",
+      "projectName": "Zelda 64: Recompiled",
+      "projectType": "port",
+      "tags": ["recomp"],
+      "makers": ["Nintendo"],
+      "supportedOS": ["windows"],
+      "launcher": { "folderName": "Zelda64Recomp", "filesToAdd": [] }
+    }
+  ],
+  "nextCursor": null,
+  "isDone": true
+}

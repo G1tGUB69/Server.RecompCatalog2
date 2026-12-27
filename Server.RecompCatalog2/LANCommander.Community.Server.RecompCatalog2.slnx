@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="LANCommander.Community.Server.RecompCatalog2.Core/LANCommander.Community.Server.RecompCatalog2.Core.csproj" />
+  <Project Path="LANCommander.Community.Server.RecompCatalog2.Infrastructure/LANCommander.Community.Server.RecompCatalog2.Infrastructure.csproj" />
+  <Project Path="LANCommander.Community.Server.RecompCatalog2.Providers/LANCommander.Community.Server.RecompCatalog2.Providers.csproj" />
+  <Project Path="LANCommander.Community.Server.RecompCatalog2.Tests/LANCommander.Community.Server.RecompCatalog2.Tests.csproj" />
+  <Project Path="LANCommander.Community.Server.RecompCatalog2/LANCommander.Community.Server.RecompCatalog2.csproj" />
+</Solution>

@@ -1,0 +1,9 @@
+{
+  "items": [
+    { "id": "k1zelda", "slug": "zelda-64-recompiled", "catalogId": "qcat_zelda", "provider": "github", "repository": "Zelda64Recomp/Zelda64Recomp" },
+    { "id": "k1emu", "slug": "pc6001vx", "catalogId": "qcat_emu", "provider": "github", "repository": "eighttails/PC6001VX" },
+    { "id": "other-id", "slug": "crash-gitea", "provider": "gitea", "host": "codeberg.org", "repository": "dev/crash" }
+  ],
+  "nextCursor": null,
+  "isDone": true
+}

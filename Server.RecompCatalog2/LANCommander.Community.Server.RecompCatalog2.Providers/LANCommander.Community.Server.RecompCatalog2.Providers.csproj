@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\LANCommander.Community.Server.RecompCatalog2.Core\LANCommander.Community.Server.RecompCatalog2.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LANCommander.Community.Server.RecompCatalog2.Tests" />
+  </ItemGroup>
+
+</Project>
