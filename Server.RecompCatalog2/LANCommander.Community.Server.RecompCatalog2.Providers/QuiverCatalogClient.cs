@@ -214,6 +214,7 @@ public sealed partial class QuiverCatalogClient(HttpClient httpClient, QuiverCat
                 RepositoryHost = string.IsNullOrWhiteSpace(host) ? null : host.Trim(),
                 FolderName = string.IsNullOrWhiteSpace(folderName) ? app.Slug : folderName.Trim(),
                 AppIconUrl = string.IsNullOrWhiteSpace(app.Artwork) ? null : app.Artwork,
+                Artwork = Artwork(app),
                 ReleaseAssetFilter = string.IsNullOrWhiteSpace(assetFilter) ? null : assetFilter,
                 Tags = Clean(app.Tags),
                 FilesToAdd = Clean(app.Launcher?.FilesToAdd),
@@ -490,6 +491,35 @@ public sealed partial class QuiverCatalogClient(HttpClient httpClient, QuiverCat
 
         return MakerNames.TryGetValue(maker.Trim(), out var name) ? name : maker.Trim();
     }
+
+    /// <summary>
+    /// Quiver's library images as LANCommander media: capsule = cover, hero = background, logo = logo,
+    /// header = grid, and the app's artwork as icon when it is an icon file. HTTPS URLs only.
+    /// </summary>
+    internal static IReadOnlyList<CatalogArtwork> Artwork(QuiverApp app)
+    {
+        var art = app.LibraryArt;
+        var candidates = new (string Type, string? Url)[]
+        {
+            (CatalogArtwork.Cover, art?.Capsule),
+            (CatalogArtwork.Background, art?.Hero),
+            (CatalogArtwork.Logo, art?.Logo),
+            (CatalogArtwork.Grid, art?.Header),
+            (CatalogArtwork.Icon, IsIconFile(app.Artwork) ? app.Artwork : null),
+        };
+
+        return candidates
+            .Where(item => IsHttps(item.Url))
+            .Select(item => new CatalogArtwork(item.Type, item.Url!.Trim()))
+            .ToList();
+    }
+
+    private static bool IsHttps(string? url) =>
+        Uri.TryCreate(url?.Trim(), UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps;
+
+    private static bool IsIconFile(string? url) =>
+        IsHttps(url)
+        && new Uri(url!.Trim()).AbsolutePath.EndsWith(".ico", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Every maker of the app, else those of its consoles; Other Platforms when none is known.</summary>
     private static IReadOnlyList<string> Makers(

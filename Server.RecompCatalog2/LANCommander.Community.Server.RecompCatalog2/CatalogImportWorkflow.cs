@@ -22,7 +22,7 @@ internal sealed class CatalogImportWorkflow(
     CatalogImportGate gate)
 {
     private readonly IArtifactNormalizer _normalizer = new ArtifactNormalizer(httpClient.Client);
-    private readonly IPackageBuilder _packages = new LcxPackageBuilder();
+    private readonly IPackageBuilder _packages = new LcxPackageBuilder(httpClient.Client);
 
     internal async Task<PreparedImportArtifact> PrepareAsync(
         ImportPreparation preparation,

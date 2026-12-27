@@ -7,11 +7,20 @@ using System.Text.Json;
 using ManifestArchive = LANCommander.SDK.Models.Manifest.Archive;
 using ManifestAction = LANCommander.SDK.Models.Manifest.Action;
 using ManifestScript = LANCommander.SDK.Models.Manifest.Script;
+using ManifestMedia = LANCommander.SDK.Models.Manifest.Media;
 
 namespace LANCommander.Community.Server.RecompCatalog2.Infrastructure;
 
-public sealed class LcxPackageBuilder : IPackageBuilder
+/// <summary>
+/// Builds the LCX package LANCommander imports. With an <see cref="HttpClient"/>, the catalog entry's
+/// artwork is downloaded and packaged as the game's media; an image that cannot be fetched is skipped.
+/// </summary>
+public sealed class LcxPackageBuilder(HttpClient? artworkClient = null) : IPackageBuilder
 {
+    /// <summary>Largest image packaged; Quiver's library art is well under 2 MB.</summary>
+    internal const long MaxArtworkBytes = 20L * 1024 * 1024;
+    private static readonly TimeSpan ArtworkTimeout = TimeSpan.FromSeconds(30);
+
     public async Task<PackageResult> BuildAsync(
         PackageRequest request,
         IProgress<string>? progress = null,
@@ -127,6 +136,41 @@ public sealed class LcxPackageBuilder : IPackageBuilder
                     await content.CopyToAsync(archiveOutput, cancellationToken);
                 }
 
+                foreach (var artwork in request.Entry.Artwork)
+                {
+                    if (!Enum.TryParse<MediaType>(artwork.Type, ignoreCase: true, out var mediaType)
+                        || manifest.Media.Any(media => media.Type == mediaType))
+                        continue;
+
+                    var image = await DownloadArtworkAsync(artwork, progress, cancellationToken);
+                    if (image is null)
+                        continue;
+
+                    var mediaId = StableId.Create($"media:{repositoryKey}:{request.Entry.Name}:{mediaType}");
+                    // The importer reads the file from Media/<Id> or Media/<FileId>: keep them equal.
+                    var mediaEntry = package.CreateEntry($"Media/{mediaId}", CompressionLevel.NoCompression);
+                    await using (var mediaOutput = mediaEntry.Open())
+                    {
+                        await mediaOutput.WriteAsync(image.Value.Bytes, cancellationToken);
+                    }
+
+                    manifest.Media.Add(new ManifestMedia
+                    {
+                        Id = mediaId,
+                        FileId = mediaId,
+                        Name = $"{manifest.Title} {mediaType}",
+                        Type = mediaType,
+                        SourceUrl = artwork.Url,
+                        MimeType = image.Value.MimeType,
+                        // Left empty: the server computes it when it stores the file.
+                        Crc32 = "",
+                        CreatedBy = createdBy,
+                        CreatedOn = now,
+                        UpdatedBy = createdBy,
+                        UpdatedOn = now,
+                    });
+                }
+
                 var scriptEntry = package.CreateEntry(
                     $"Scripts/{packageScriptId}",
                     CompressionLevel.NoCompression);
@@ -160,6 +204,91 @@ public sealed class LcxPackageBuilder : IPackageBuilder
         }
 
         return new PackageResult(gameId, archiveId, request.OutputPath, request.Artifact.Sha256);
+    }
+
+    /// <summary>Downloads one image, or returns null (and reports why) when it cannot be used.</summary>
+    private async Task<(byte[] Bytes, string MimeType)?> DownloadArtworkAsync(
+        CatalogArtwork artwork,
+        IProgress<string>? progress,
+        CancellationToken cancellationToken)
+    {
+        if (artworkClient is null
+            || !Uri.TryCreate(artwork.Url, UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps)
+            return null;
+
+        try
+        {
+            progress?.Report($"Downloading {artwork.Type.ToLowerInvariant()} image...");
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(ArtworkTimeout);
+
+            using var response = await artworkClient.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            if (!response.IsSuccessStatusCode)
+            {
+                progress?.Report($"Skipped {artwork.Type.ToLowerInvariant()} image: HTTP {(int)response.StatusCode}.");
+                return null;
+            }
+
+            if (response.Content.Headers.ContentLength > MaxArtworkBytes)
+            {
+                progress?.Report($"Skipped {artwork.Type.ToLowerInvariant()} image: larger than {MaxArtworkBytes / (1024 * 1024)} MB.");
+                return null;
+            }
+
+            var mimeType = ImageMimeType(response.Content.Headers.ContentType?.MediaType, uri);
+            if (mimeType is null)
+            {
+                progress?.Report($"Skipped {artwork.Type.ToLowerInvariant()} image: not an image.");
+                return null;
+            }
+
+            await using var source = await response.Content.ReadAsStreamAsync(timeout.Token);
+            using var buffer = new MemoryStream();
+            var chunk = new byte[81920];
+            int read;
+            while ((read = await source.ReadAsync(chunk, timeout.Token)) > 0)
+            {
+                if (buffer.Length + read > MaxArtworkBytes)
+                {
+                    progress?.Report($"Skipped {artwork.Type.ToLowerInvariant()} image: larger than {MaxArtworkBytes / (1024 * 1024)} MB.");
+                    return null;
+                }
+
+                buffer.Write(chunk, 0, read);
+            }
+
+            return buffer.Length == 0 ? null : (buffer.ToArray(), mimeType);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException
+            || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            progress?.Report($"Skipped {artwork.Type.ToLowerInvariant()} image: {ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>The response's image type, else one inferred from the extension; null when not an image.</summary>
+    internal static string? ImageMimeType(string? contentType, Uri uri)
+    {
+        if (!string.IsNullOrWhiteSpace(contentType)
+            && contentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+            return contentType.ToLowerInvariant();
+
+        if (!string.IsNullOrWhiteSpace(contentType)
+            && !contentType.Equals("application/octet-stream", StringComparison.OrdinalIgnoreCase)
+            && !contentType.Equals("binary/octet-stream", StringComparison.OrdinalIgnoreCase))
+            return null;
+
+        return Path.GetExtension(uri.AbsolutePath).ToLowerInvariant() switch
+        {
+            ".webp" => "image/webp",
+            ".png" => "image/png",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".gif" => "image/gif",
+            ".ico" => "image/x-icon",
+            _ => null,
+        };
     }
 
     private static string BuildPackageScript(PackageRequest request, string executable)

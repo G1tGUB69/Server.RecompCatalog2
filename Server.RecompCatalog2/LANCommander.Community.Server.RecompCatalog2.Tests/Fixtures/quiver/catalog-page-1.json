@@ -44,7 +44,13 @@
       "genres": [
         "action",
         "rpg"
-      ]
+      ],
+      "libraryArt": {
+        "capsule": "https://cdn.quiverlauncher.com/art/v1/zelda-capsule.webp",
+        "header": "https://cdn.quiverlauncher.com/art/v1/zelda-header.webp",
+        "hero": "https://cdn.quiverlauncher.com/art/v1/zelda-hero.webp",
+        "logo": "https://cdn.quiverlauncher.com/art/v1/zelda-logo.webp"
+      }
     },
     {
       "id": "k1emu",

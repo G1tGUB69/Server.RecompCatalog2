@@ -82,6 +82,24 @@ As with the old feed, apps without a repository are skipped, and only GitHub rep
 previewed and imported. Every project type is loaded; the page starts on the `port` project type
 (the old feed's 232 entries are almost all ports), and the filter offers the other types.
 
+## Game images
+
+Each imported game gets Quiver's library art as its LANCommander media, packaged inside the LCX so
+the server stores it like any other game image:
+
+| Quiver (`libraryArt` / `artwork`) | LANCommander media type |
+|---|---|
+| `capsule` (portrait box art) | Cover |
+| `hero` (wide background) | Background |
+| `logo` (transparent title) | Logo |
+| `header` (wide banner) | Grid |
+| `artwork`, only when it is an `.ico` file | Icon |
+
+Images are fetched over HTTPS from Quiver's CDN during the import, up to 20 MB each, with a
+30-second timeout per image. An image that cannot be fetched or is not an image is skipped and noted
+in the import progress; it never blocks the import. Re-importing the same game updates its media
+rather than adding copies, since each media id is derived from the repository, game name and type.
+
 ## Filters
 
 The filter bar mirrors `https://cdn.quiverlauncher.com/v1/facets.json`, the facet list Quiver
@@ -97,6 +115,9 @@ Launcher's own catalog uses. Each option shows how many loaded entries it keeps.
 | Project type | `projectTypes` | `port`, `tool`, `emulator`, `game` |
 | Import state | — | LANCommander import state (unchanged) |
 
+Clicking **View details** far down the list scrolls back to the details panel (and moves keyboard
+focus there), so the selected project is always in view.
+
 The Console and Operating system filters replace the former Original platform and Target platform
 filters. When `facets.json` cannot be read, the lists are built from the loaded entries instead.
 
@@ -109,7 +130,7 @@ later (see [Host load-context prerequisite](#host-load-context-prerequisite)).
    built it, with its `.sha256` file, and verify the hash:
 
    ```powershell
-   $package = 'LANCommander.Community.Server.RecompCatalog2.0.6.0.nupkg'
+   $package = 'LANCommander.Community.Server.RecompCatalog2.0.7.0.nupkg'
    $expected = (Get-Content "$package.sha256").Split(' ')[0]
    (Get-FileHash $package -Algorithm SHA256).Hash.ToLowerInvariant() -eq $expected
    ```

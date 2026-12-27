@@ -48,6 +48,14 @@ public class QuiverCatalogClientTests
         Assert.Equal(["windows", "linux"], zelda.SupportedOS);
         Assert.Equal("zelda-64-recompiled", zelda.Slug);
         Assert.Equal(["n64"], zelda.ConsoleIds);
+        Assert.Equal(
+            [
+                new CatalogArtwork(CatalogArtwork.Cover, "https://cdn.quiverlauncher.com/art/v1/zelda-capsule.webp"),
+                new CatalogArtwork(CatalogArtwork.Background, "https://cdn.quiverlauncher.com/art/v1/zelda-hero.webp"),
+                new CatalogArtwork(CatalogArtwork.Logo, "https://cdn.quiverlauncher.com/art/v1/zelda-logo.webp"),
+                new CatalogArtwork(CatalogArtwork.Grid, "https://cdn.quiverlauncher.com/art/v1/zelda-header.webp"),
+            ],
+            zelda.Artwork);
         Assert.Equal(["action", "rpg"], zelda.Genres);
         Assert.Equal(["Nintendo", "Other Platforms"], zelda.Makers);
 

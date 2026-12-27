@@ -87,8 +87,8 @@ Because the IDs and routes differ, both plugins can be installed side by side.
 
 ## 3. Deliverable
 
-`Server.RecompCatalog2\artifacts\LANCommander.Community.Server.RecompCatalog2.0.6.0.nupkg` (0.5.0 is superseded)
-(plus its `.sha256` file, SHA-256 `211f94adc118c3b2496a14e94aa7abd339a7a01c6fd55d4d7a7c9e5311baf1cc`).
+`Server.RecompCatalog2\artifacts\LANCommander.Community.Server.RecompCatalog2.0.7.0.nupkg` (earlier versions are superseded)
+(plus its `.sha256` file, SHA-256 `8487a4819e9b765d203881528cf746b124ccbe36457518fbe9eb390773941386`).
 It contains the 4 plugin DLLs, the README and the LICENSE, and no host assembly.
 
 ## 4. How to
@@ -154,7 +154,19 @@ Delete the folder `C:\Users\GS_Bachelor_18\.dotnet`.
 - Verified: build OK, 108/108 tests pass. The package is now version 0.6.0.
 - The filter bar has not been looked at in a running LANCommander server.
 
-## 6. Known limits
+## 6. Update 0.7.0: game images and scroll-back
+
+- **Game images:** at import, the plugin downloads the recomp's art from Quiver's CDN and puts it in
+  the LCX package as the game's media:
+  - capsule → **Cover**, hero → **Background**, logo → **Logo**, header → **Grid**;
+  - the app's artwork → **Icon**, only when it is an `.ico` file.
+- An image that fails to download is skipped and reported in the progress; the import still
+  completes. Re-importing updates the images instead of duplicating them.
+- **View details:** clicking it far down the list scrolls back up to the details panel.
+- Verified: build OK, 115/115 tests pass (7 new). Package version 0.7.0.
+- Not verified yet: images and scrolling in a running LANCommander server.
+
+## 7. Known limits
 - Only GitHub releases and Windows `.zip`/`.exe` assets can be imported. GitLab and Gitea apps are
   listed but cannot be imported.
 - Releases still come from GitHub "latest release". Quiver's verified releases and their SHA-256

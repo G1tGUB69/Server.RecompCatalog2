@@ -167,4 +167,151 @@ public class LcxPackageBuilderTests
             Directory.Delete(directory, recursive: true);
         }
     }
+
+    [Fact]
+    public async Task PackagesCatalogArtworkAsGameMediaAndSkipsUnusableImages()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var normalizedPath = Path.Combine(directory, "normalized.zip");
+        var outputPath = Path.Combine(directory, "game.lcx");
+
+        try
+        {
+            using (var normalized = ZipFile.Open(normalizedPath, ZipArchiveMode.Create))
+            {
+                await using var content = normalized.CreateEntry("game.exe").Open();
+                await content.WriteAsync(new byte[] { 1 });
+            }
+
+            byte[] cover = [0x52, 0x49, 0x46, 0x46];
+            byte[] icon = [0, 0, 1, 0];
+            var entry = new CatalogEntry
+            {
+                Name = "Art Game",
+                Repository = "owner/art",
+                Artwork =
+                [
+                    new(CatalogArtwork.Cover, "https://cdn.test/art/capsule.webp"),
+                    new(CatalogArtwork.Background, "https://cdn.test/art/missing.webp"),
+                    new(CatalogArtwork.Logo, "https://cdn.test/art/page.html"),
+                    new(CatalogArtwork.Grid, "http://cdn.test/art/insecure.webp"),
+                    new(CatalogArtwork.Icon, "https://cdn.test/art/game.ico"),
+                    new(CatalogArtwork.Cover, "https://cdn.test/art/second-cover.webp"),
+                ],
+            };
+            var asset = new ReleaseAsset("game.zip", new Uri("https://example.test/game.zip"), 1, "application/zip");
+            var artifact = new NormalizedArtifact(normalizedPath, "ab", new FileInfo(normalizedPath).Length, 1, ["game.exe"]);
+            var requested = new List<string>();
+            using var http = new HttpClient(new ArtHandler(request =>
+            {
+                requested.Add(request.RequestUri!.AbsolutePath);
+                return request.RequestUri.AbsolutePath switch
+                {
+                    "/art/capsule.webp" => Image(cover, "image/webp"),
+                    "/art/game.ico" => Image(icon, "application/octet-stream"),
+                    "/art/page.html" => Image([60, 104], "text/html"),
+                    _ => new HttpResponseMessage(System.Net.HttpStatusCode.NotFound),
+                };
+            }));
+
+            var result = await new LcxPackageBuilder(http).BuildAsync(new PackageRequest(
+                entry,
+                new ReleaseInfo("v1", "Release", DateTimeOffset.UtcNow, []),
+                asset,
+                artifact,
+                "game.exe",
+                outputPath));
+
+            // The insecure URL and the second cover are never requested.
+            Assert.Equal(["/art/capsule.webp", "/art/missing.webp", "/art/page.html", "/art/game.ico"], requested);
+
+            using var package = ZipFile.OpenRead(outputPath);
+            await using var manifestStream = package.GetEntry(ManifestHelper.ManifestFilename)!.Open();
+            using var reader = new StreamReader(manifestStream);
+            var manifest = ManifestHelper.Deserialize<Game>(await reader.ReadToEndAsync());
+
+            Assert.Equal(
+                [LANCommander.SDK.Enums.MediaType.Cover, LANCommander.SDK.Enums.MediaType.Icon],
+                manifest.Media.Select(media => media.Type));
+            var coverMedia = manifest.Media.First();
+            Assert.Equal(StableId.Create("media:owner/art:Art Game:Cover"), coverMedia.Id);
+            Assert.Equal(coverMedia.Id, coverMedia.FileId);
+            Assert.Equal("image/webp", coverMedia.MimeType);
+            Assert.Equal("https://cdn.test/art/capsule.webp", coverMedia.SourceUrl);
+            Assert.Equal("image/x-icon", manifest.Media.Last().MimeType);
+
+            await using var coverStream = package.GetEntry($"Media/{coverMedia.Id}")!.Open();
+            using var coverBytes = new MemoryStream();
+            await coverStream.CopyToAsync(coverBytes);
+            Assert.Equal(cover, coverBytes.ToArray());
+            Assert.NotNull(package.GetEntry($"Archives/{result.ArchiveId}"));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task BuildsWithoutMediaWhenNoArtworkClientIsGiven()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        var normalizedPath = Path.Combine(directory, "normalized.zip");
+        var outputPath = Path.Combine(directory, "game.lcx");
+
+        try
+        {
+            using (var normalized = ZipFile.Open(normalizedPath, ZipArchiveMode.Create))
+            {
+                await using var content = normalized.CreateEntry("game.exe").Open();
+                await content.WriteAsync(new byte[] { 1 });
+            }
+
+            var entry = new CatalogEntry
+            {
+                Name = "Art Game",
+                Repository = "owner/art",
+                Artwork = [new(CatalogArtwork.Cover, "https://cdn.test/art/capsule.webp")],
+            };
+
+            await new LcxPackageBuilder().BuildAsync(new PackageRequest(
+                entry,
+                new ReleaseInfo("v1", "Release", DateTimeOffset.UtcNow, []),
+                new ReleaseAsset("game.zip", new Uri("https://example.test/game.zip"), 1, "application/zip"),
+                new NormalizedArtifact(normalizedPath, "ab", new FileInfo(normalizedPath).Length, 1, ["game.exe"]),
+                "game.exe",
+                outputPath));
+
+            using var package = ZipFile.OpenRead(outputPath);
+            Assert.DoesNotContain(package.Entries, zipEntry => zipEntry.FullName.StartsWith("Media/", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("image/png", "https://cdn.test/a.webp", "image/png")]
+    [InlineData("application/octet-stream", "https://cdn.test/a.ico", "image/x-icon")]
+    [InlineData(null, "https://cdn.test/a.jpg", "image/jpeg")]
+    [InlineData("text/html", "https://cdn.test/a.png", null)]
+    [InlineData(null, "https://cdn.test/a.txt", null)]
+    public void InfersImageMimeTypes(string? contentType, string url, string? expected) =>
+        Assert.Equal(expected, LcxPackageBuilder.ImageMimeType(contentType, new Uri(url)));
+
+    private static HttpResponseMessage Image(byte[] bytes, string contentType)
+    {
+        var content = new ByteArrayContent(bytes);
+        content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
+        return new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = content };
+    }
+
+    private sealed class ArtHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(respond(request));
+    }
 }

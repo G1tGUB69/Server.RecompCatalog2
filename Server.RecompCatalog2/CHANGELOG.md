@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- Imported games get Quiver's library art as LANCommander media: capsule as Cover, hero as
+  Background, logo as Logo, header as Grid, and the app's `.ico` artwork as Icon. Images are
+  packaged in the LCX; one that cannot be downloaded is skipped without failing the import.
+- **View details** scrolls back up to the details panel when the entry was picked far down the list.
+
 ## 0.6.0
 
 - Filters now mirror Quiver's `v1/facets.json`: console (with an "All <brand>" option per maker,

@@ -69,6 +69,10 @@ public sealed record QuiverApp
     [JsonPropertyName("artwork")]
     public string? Artwork { get; init; }
 
+    /// <summary>Library images Quiver shows for the app (capsule, header, hero, logo).</summary>
+    [JsonPropertyName("libraryArt")]
+    public QuiverLibraryArt? LibraryArt { get; init; }
+
     [JsonPropertyName("tags")]
     public IReadOnlyList<string>? Tags { get; init; }
 
@@ -153,6 +157,41 @@ public sealed record QuiverFacets
 
     [JsonPropertyName("projectTypes")]
     public IReadOnlyList<string> ProjectTypes { get; init; } = [];
+}
+
+/// <summary>An app's library images on Quiver's CDN, in Steam's library-art sizes.</summary>
+public sealed class QuiverLibraryArt
+{
+    /// <summary>Portrait box art (600×900).</summary>
+    [JsonPropertyName("capsule")]
+    public string? Capsule { get; init; }
+
+    /// <summary>Wide banner (460×215).</summary>
+    [JsonPropertyName("header")]
+    public string? Header { get; init; }
+
+    /// <summary>Full-width background (1920×620).</summary>
+    [JsonPropertyName("hero")]
+    public string? Hero { get; init; }
+
+    /// <summary>Transparent title logo.</summary>
+    [JsonPropertyName("logo")]
+    public string? Logo { get; init; }
+}
+
+/// <summary>
+/// One image to import with the game. <see cref="Type"/> is a LANCommander media type name
+/// (<c>Cover</c>, <c>Background</c>, <c>Logo</c>, <c>Grid</c>, <c>Icon</c>).
+/// </summary>
+public sealed record CatalogArtwork(
+    [property: JsonPropertyName("type")] string Type,
+    [property: JsonPropertyName("url")] string Url)
+{
+    public const string Cover = "Cover";
+    public const string Background = "Background";
+    public const string Logo = "Logo";
+    public const string Grid = "Grid";
+    public const string Icon = "Icon";
 }
 
 /// <summary>One value of a filter: what is matched, what is shown, and its group (a console's brand).</summary>
@@ -268,6 +307,10 @@ public sealed record CatalogEntry
 
     [JsonPropertyName("appIconUrl")]
     public string? AppIconUrl { get; init; }
+
+    /// <summary>The app's images, imported as the game's media (cover, background, logo, grid, icon).</summary>
+    [JsonPropertyName("artwork")]
+    public IReadOnlyList<CatalogArtwork> Artwork { get; init; } = [];
 
     [JsonPropertyName("releaseAssetFilter")]
     public string? ReleaseAssetFilter { get; init; }

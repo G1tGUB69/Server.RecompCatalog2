@@ -148,6 +148,10 @@
                 </Column>
 
                 <Column Xs="24" Lg="10">
+                    @* Focused by "View details": the browser scrolls it into view only when it is off-screen,
+                       and screen readers move to the details. scroll-margin keeps it clear of the host's header. *@
+                    <div @ref="_detailsTop" tabindex="-1" aria-label="Project details"
+                         style="outline: none; scroll-margin-top: 80px"></div>
                     @if (_selected is null)
                     {
                         <Card Title="Project details">
@@ -618,6 +622,8 @@
     string _importState = "";
     int _visibleCount = RecompCatalog2Settings.DefaultPageSize;
     readonly Dictionary<string, int> _facetCounts = new(StringComparer.Ordinal);
+    ElementReference _detailsTop;
+    bool _scrollToDetails;
 
     IEnumerable<SelectItem<string>> TagOptions =>
         Options("All tags", _catalog.Tags);
@@ -786,6 +792,24 @@
         _preview = null;
         _manageRom = false;
         ResetPreparation();
+        _scrollToDetails = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_scrollToDetails)
+            return;
+
+        _scrollToDetails = false;
+        try
+        {
+            // Scrolls back up to the details panel when the entry was picked far down the list.
+            await _detailsTop.FocusAsync(preventScroll: false);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Microsoft.JSInterop.JSException or TaskCanceledException)
+        {
+            // Prerendering or a closed circuit: nothing to scroll.
+        }
     }
 
     async Task OpenPreviewAsync()
